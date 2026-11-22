@@ -163,7 +163,9 @@ erDiagram
         datetime2 CreatedAt
     }
 ```
+Diagrama generado en SQL Server Management Studio a partir de la base `InnovationHub`:
 
+![Diagrama de la base InnovationHub en SQL Server](capturas/diagrama-sqlserver.png)
 ### Tablas
 
 Los largos de `nvarchar` coinciden con los `maxlength` de los modelos Mongoose. Todas las columnas son obligatorias salvo las marcadas como NULL.
