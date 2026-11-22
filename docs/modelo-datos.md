@@ -322,3 +322,7 @@ Los largos de `nvarchar` coinciden con los `maxlength` de los modelos Mongoose. 
 | `projects` | Tabla `Projects` | `initiative` pasa a clave foránea con índice único (1 a 1). No se duplica el equipo |
 | `sessions` | **No se migra en esta entrega** | Depende de la autenticación, que se implementa en la entrega final. Se creará con `TokenHash` único y fecha de expiración; el TTL de MongoDB se reemplazará por una limpieza periódica |
 | `ObjectId` | `int identity` | La API trata los ids como texto opaco: se devuelven con `ToString()`, el contrato no cambia |
+
+### Diagrama de la base en SQL Server
+
+![Diagrama de la base InnovationHub en SQL Server](capturas/diagrama-sqlserver.png)
