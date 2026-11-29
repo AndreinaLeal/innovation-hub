@@ -10,144 +10,65 @@ Innovation Hub es una aplicación web para la comunidad universitaria: permite p
 
 ## Estado del proyecto
 
-| Avance | Contenido | Carpeta |
+| Avance | Implementación | Carpeta |
 |---|---|---|
-| 1 | Prototipo estático (HTML, Bootstrap, Sass, JSON simulado) | `avance1/` (se conserva) |
-| **2** | **Cliente React + API Express + MongoDB** | `cliente/`, `servidor/` |
-| 3 | Entrega final: mismo cliente sobre un servidor en otro lenguaje y modelo relacional | pendiente |
+| 1 | Prototipo HTML, Bootstrap y Sass | `avance1/` |
+| 2 | React, Express y MongoDB | `cliente/`, `servidor/` |
+| 3 | React, ASP.NET Core 8, Entity Framework Core y SQLite | `cliente/`, `servidor-dotnet/` |
 
 ## Arquitectura
 
-```
-React (Vite)  ──HTTP/JSON──▶  API Node.js + Express  ──▶  MongoDB
-```
+React (Vite) → HTTP/JSON → ASP.NET Core Web API → EF Core → SQLite.
 
-El cliente nunca toca la base de datos: reglas de negocio, permisos y validación viven en el servidor.
+Los controladores gestionan las peticiones, permisos y reglas de negocio; AuthService gestiona la autenticación y AppDbContext el acceso relacional. Las migraciones versionan el esquema. El cliente consulta también la API pública de GitHub para mostrar información del repositorio de un proyecto.
 
-```
-innovation-hub/
-├── README.md
-├── docs/
-│   ├── api-contract.md     contrato de la API (CONGELADO)
-│   └── modelo-datos.md     modelo MongoDB y decisiones embebido/referencia
-├── avance1/                prototipo del avance 1
-├── cliente/                aplicación React (Vite)
-│   └── src/  api/ components/ context/ hooks/ pages/ styles/ utils/
-├── servidor/               API Express
-│   └── src/  routes/ controllers/ services/ repositories/ models/ middleware/ utils/
-└── pruebas/                colección de Postman
+## Instalación y ejecución del avance final
+
+Requisitos: SDK .NET 8 (8.0.428 según global.json), Node.js 18 o superior y npm. No se necesita instalar MongoDB para este avance.
+
+Desde la raíz del repositorio, en una terminal CMD:
+
+```cmd
+cd servidor-dotnet
+dotnet restore
+dotnet build
+dotnet run --no-launch-profile -- --urls http://localhost:5000
 ```
 
-Capas del servidor: **routes** (enrutamiento y middleware) → **controllers** (HTTP) → **services** (reglas de negocio y validación) → **repositories** (acceso a datos con Mongoose) → **models**.
+La base SQLite `innovationhub.db` se crea y migra automáticamente al iniciar. Verificar `http://localhost:5000/api/health`.
 
-## Requisitos
+En otra terminal, desde la raíz:
 
-- Node.js 18 o superior (recomendado 20+)
-- MongoDB 6 o superior, local o en Atlas
-
-## Instalación y ejecución
-
-### 1. Instalar dependencias
-
-```bash
-cd servidor && npm install
-cd ../cliente && npm install
-```
-
-### 2. Variables de entorno
-
-Los archivos `.env` **no se suben al repositorio**. Copia las plantillas:
-
-```bash
-cp servidor/.env.example servidor/.env
-cp cliente/.env.example cliente/.env
-```
-
-| Archivo | Variable | Para qué sirve | Valor de ejemplo |
-|---|---|---|---|
-| servidor/.env | `PORT` | Puerto de la API | `4000` |
-| servidor/.env | `MONGODB_URI` | Conexión a MongoDB | `mongodb://127.0.0.1:27017/innovation_hub` |
-| servidor/.env | `CORS_ORIGIN` | Origen(es) del cliente permitidos | `http://localhost:5173` |
-| servidor/.env | `SESSION_HOURS` | Duración de la sesión | `12` |
-| servidor/.env | `BCRYPT_ROUNDS` | Costo del hash de contraseñas | `10` |
-| cliente/.env | `VITE_API_URL` | Dirección de la API | `http://localhost:4000/api` |
-| cliente/.env | `VITE_GITHUB_API_URL` | API pública de GitHub | `https://api.github.com` |
-
-### 3. Levantar la base de datos
-
-Con MongoDB instalado como servicio, basta con que esté corriendo (`mongod`). Con Docker:
-
-```bash
-docker run -d --name innovation-mongo -p 27017:27017 mongo:7
-```
-
-Con Atlas, pon la cadena de conexión en `MONGODB_URI` (solo en tu `.env`).
-
-### 4. Cargar datos de prueba
-
-```bash
-cd servidor
-npm run seed
-```
-
-Borra y recrea las colecciones con los datos del Avance 1 más usuarios, solicitudes y un proyecto de ejemplo. **Todos los usuarios de prueba usan la contraseña `Password123`**:
-
-| Usuario | Para qué sirve |
-|---|---|
-| `tatiana.solis@example.com` | Tiene solicitudes enviadas (pendiente y rechazada) |
-| `andreina.leal@example.com` | Tiene una solicitud pendiente |
-| `diego.fernandez@example.com` | Propietario de una iniciativa con solicitud recibida |
-| `ana.rojas@example.com` | Propietaria de una iniciativa con equipo y un proyecto |
-
-### 5. Ejecutar el servidor
-
-```bash
-cd servidor
-npm run dev        # o: npm start
-```
-
-Verifica en `http://localhost:4000/api/health`.
-
-### 6. Ejecutar el cliente
-
-```bash
+```cmd
 cd cliente
-npm run dev
+npm.cmd install
+notepad .env
 ```
 
-Abre `http://localhost:5173`.
+Guardar en `.env`:
 
-## Pruebas de la API
+```dotenv
+VITE_API_URL=http://localhost:5000/api
+VITE_GITHUB_API_URL=https://api.github.com
+```
 
-Importa `pruebas/innovation-hub.postman_collection.json` en Postman (o Thunder Client) y ejecútala **en orden** con el Collection Runner, después de `npm run seed`. Cada recurso incluye una petición correcta, una con datos inválidos, una sobre un recurso inexistente y una sin autorización, con verificación automática del código de estado y del formato de error.
+```cmd
+npm.cmd run dev
+```
 
-## Documentación
+Abrir `http://localhost:5173`. Mantener ambas terminales abiertas. CORS admite ese origen. Registrar dos usuarios nuevos para probar la creación de iniciativas, solicitudes y proyectos. No se migraron los datos históricos de MongoDB ni se requiere ejecutar el seed del avance 2.
 
-- Contrato de la API: [`docs/api-contract.md`](docs/api-contract.md) — congelado desde esta entrega.
-- Modelo de datos y justificación embebido/referencia: [`docs/modelo-datos.md`](docs/modelo-datos.md).
+## Seguridad y persistencia
 
-## Funcionalidad implementada en el avance 2
+Contraseñas protegidas mediante PasswordHasher de ASP.NET Core; tokens opacos almacenados como hashes SHA-256, con expiración y revocación al cerrar sesión. Los identificadores son cadenas UUID. No versionar archivos `.env`, bases locales ni resultados de compilación.
 
-- Registro, inicio y cierre de sesión (hash con bcrypt; el cierre invalida el token en el servidor).
-- Perfil editable (el correo no se modifica) y búsqueda de personas por nombre, competencia, carrera y disponibilidad.
-- Competencias como relación N:M entre usuarios e iniciativas.
-- Iniciativas: crear, editar, listar, detalle, archivar/eliminar (RN-10), cuatro niveles de visibilidad (RN-03) y modificación solo del propietario (RN-04). Búsqueda, filtros combinados, orden y paginación en el servidor.
-- Solicitudes: crear, modificar mientras están pendientes, cancelar, consultar las propias; el propietario las lista, filtra, acepta y rechaza. Al aceptar, el solicitante entra al equipo.
-- Equipos: lista de miembros y retiro por el propietario (no puede retirarse a sí mismo).
-- Proyectos: conversión con la regla RN-09 verificada en el servidor, listado y detalle.
-- Detalle de proyecto con datos de la API pública de GitHub, con manejo de repositorio inexistente, privado, respuesta inválida, límite de solicitudes y servicio caído.
+## Documentación y pruebas
 
-### Correcciones pedidas por el docente en el avance 1
-
-- Los formularios ya no marcan todo en rojo: solo se marca el campo inválido, y únicamente después de salir de él o de intentar enviar.
-- Los campos con límite muestran un contador de caracteres (por ejemplo `37/160`).
-- Se eliminó `alert()`: los mensajes se muestran con avisos en pantalla.
-
-## Decisiones de diseño
-
-- **Contrato primero:** ids opacos en texto, competencias como listas de nombres, formato de error único y datos derivados (`memberCount`, `isOwner`) para que la API se pueda reimplementar sobre tablas sin cambiar el cliente.
-- **Seguridad:** contraseñas con bcrypt y nunca devueltas; sesiones con token opaco guardado como hash en MongoDB; CORS limitado al origen del cliente; validación repetida en el servidor; errores genéricos sin trazas; verificación de propiedad y visibilidad en cada petición.
-- **Interfaz:** componentes por dominio, estado inmutable, formularios controlados, `useFetch` con `AbortController` y estados explícitos de carga, error y vacío en cada pantalla.
+- [Contrato original congelado](docs/api-contract.md).
+- [Modelo de datos histórico](docs/modelo-datos.md).
+- [Modelo relacional del avance final](docs/modelo-relacional.md).
+- [Pruebas y revisión de compatibilidad](docs/pruebas-avance-final.md).
+- La colección Postman del avance 2 se conserva como referencia histórica; depende de datos seed de MongoDB y no constituye una prueba aprobada del avance final.
 
 ## Resumen de commits
 
