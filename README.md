@@ -1,12 +1,17 @@
-﻿# Innovation Hub
+﻿
+# Innovation Hub
 
-Proyecto del curso SOFT-12 — Programación web avanzada.
+Proyecto del curso SOFT-12 — Programación Web Avanzada.
 
-**Estudiantes:** Andreina Leal y Tatiana Solis
-**Sección:** SCV2 · **Periodo:** III cuatrimestre 2026
-**Docente:** Álvaro Cordero Peña
+**Estudiantes:** Andreina Leal y Tatiana Solis  
+**Sección:** SCV2  
+**Periodo:** III cuatrimestre 2026  
+**Docente:** Álvaro Cordero Peña  
+**Universidad:** CENFOTEC
 
-Innovation Hub es una aplicación web para la comunidad universitaria: permite publicar ideas, necesidades y retos, identificar las competencias necesarias y formar equipos interdisciplinarios que luego pueden convertirse en proyectos.
+## Descripción del proyecto
+
+Innovation Hub es una aplicación web para la comunidad universitaria que permite publicar ideas, necesidades y retos, identificar las competencias necesarias y formar equipos interdisciplinarios que posteriormente pueden convertirse en proyectos.
 
 ## Estado del proyecto
 
@@ -14,30 +19,85 @@ Innovation Hub es una aplicación web para la comunidad universitaria: permite p
 |---|---|---|
 | 1 | Prototipo HTML, Bootstrap y Sass | `avance1/` |
 | 2 | React, Express y MongoDB | `cliente/`, `servidor/` |
-| 3 | React, ASP.NET Core 8, Entity Framework Core y SQLite | `cliente/`, `servidor-dotnet/` |
+| Tarea 3 | ASP.NET Core 10, Entity Framework Core y SQL Server | `servidor-net/` |
+| Entrega final | React, ASP.NET Core 8, Entity Framework Core y SQLite | `cliente/`, `servidor-dotnet/` |
 
 ## Arquitectura
 
-React (Vite) → HTTP/JSON → ASP.NET Core Web API → EF Core → SQLite.
+React (Vite) → HTTP/JSON → ASP.NET Core Web API → Entity Framework Core → SQLite.
 
-Los controladores gestionan las peticiones, permisos y reglas de negocio; AuthService gestiona la autenticación y AppDbContext el acceso relacional. Las migraciones versionan el esquema. El cliente consulta también la API pública de GitHub para mostrar información del repositorio de un proyecto.
+Los controladores gestionan las peticiones, permisos y reglas de negocio. AuthService gestiona la autenticación y AppDbContext el acceso a la base de datos relacional.
+
+Las migraciones de Entity Framework Core permiten versionar y reconstruir el esquema de la base de datos.
+
+El cliente consulta también la API pública de GitHub para mostrar información del repositorio asociado a un proyecto.
+
+## Funcionalidades principales
+
+- Registro e inicio de sesión de usuarios.
+- Gestión del perfil personal.
+- Consulta y búsqueda de usuarios por competencias.
+- Publicación, consulta y edición de iniciativas.
+- Catálogo de iniciativas con filtros.
+- Gestión de competencias requeridas.
+- Control de visibilidad de las iniciativas.
+- Envío y gestión de solicitudes de participación.
+- Conformación de equipos de trabajo.
+- Conversión de iniciativas en proyectos.
+- Consulta de proyectos.
+- Integración con la API pública de GitHub.
+- Persistencia de información mediante una base de datos relacional.
 
 ## Instalación y ejecución del avance final
 
-Requisitos: SDK .NET 8 (8.0.428 según global.json), Node.js 18 o superior y npm. No se necesita instalar MongoDB para este avance.
+### Requisitos
 
-Desde la raíz del repositorio, en una terminal CMD:
+- SDK .NET 8 (8.0.428 según global.json).
+- Node.js 18 o superior.
+- npm.
+- Git.
+
+No se necesita instalar MongoDB ni SQL Server para ejecutar la implementación del avance final basada en SQLite.
+
+### 1. Configuración y ejecución del backend
+
+Desde la raíz del repositorio, abrir una terminal CMD y ejecutar:
 
 ```cmd
 cd servidor-dotnet
 dotnet restore
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Data Source=innovationhub.db"
+set ASPNETCORE_ENVIRONMENT=Development
 dotnet build
 dotnet run --no-launch-profile -- --urls http://localhost:5000
 ```
 
-La base SQLite `innovationhub.db` se crea y migra automáticamente al iniciar. Verificar `http://localhost:5000/api/health`.
+La cadena de conexión se almacena mediante user-secrets, fuera del repositorio.
 
-En otra terminal, desde la raíz:
+El entorno Development permite cargar automáticamente esta configuración local.
+
+La base de datos SQLite `innovationhub.db` se crea y migra automáticamente al iniciar el servidor.
+
+Para verificar el funcionamiento del backend, ingresar a:
+
+http://localhost:5000/api/health
+
+La respuesta esperada es:
+
+```json
+{
+  "status": "ok",
+  "application": "Innovation Hub"
+}
+```
+
+La documentación interactiva de Swagger está disponible en el entorno de desarrollo:
+
+http://localhost:5000/swagger
+
+### 2. Configuración y ejecución del frontend
+
+Abrir una segunda terminal CMD desde la raíz del repositorio:
 
 ```cmd
 cd cliente
@@ -45,30 +105,132 @@ npm.cmd install
 notepad .env
 ```
 
-Guardar en `.env`:
+Guardar el siguiente contenido en el archivo `.env`:
 
 ```dotenv
 VITE_API_URL=http://localhost:5000/api
 VITE_GITHUB_API_URL=https://api.github.com
 ```
 
+Ejecutar:
+
 ```cmd
 npm.cmd run dev
 ```
 
-Abrir `http://localhost:5173`. Mantener ambas terminales abiertas. CORS admite ese origen. Registrar dos usuarios nuevos para probar la creación de iniciativas, solicitudes y proyectos. No se migraron los datos históricos de MongoDB ni se requiere ejecutar el seed del avance 2.
+Ingresar desde el navegador a:
+
+http://localhost:5173
+
+Mantener ambas terminales abiertas durante la ejecución del sistema.
+
+La configuración CORS del backend permite las solicitudes provenientes de este origen.
+
+### 3. Compilación del frontend
+
+Para generar los archivos de producción:
+
+```cmd
+cd cliente
+npm.cmd run build
+```
+
+Los archivos generados se almacenan en `cliente/dist/`.
+
+Esta carpeta se encuentra excluida del control de versiones.
+
+## Base de datos
+
+La implementación del avance final utiliza SQLite como motor de base de datos relacional y Entity Framework Core como herramienta de acceso a datos.
+
+El modelo incluye las siguientes entidades:
+
+- User
+- Skill
+- UserSkill
+- Initiative
+- InitiativeSkill
+- TeamMember
+- Request
+- Project
+- Session
+
+Las relaciones, restricciones e índices se configuran mediante AppDbContext y las migraciones de Entity Framework Core.
+
+No se migraron los datos históricos de MongoDB. Para probar el avance final se pueden registrar nuevos usuarios desde la aplicación.
+
+No es necesario ejecutar el seed del avance 2.
 
 ## Seguridad y persistencia
 
-Contraseñas protegidas mediante PasswordHasher de ASP.NET Core; tokens opacos almacenados como hashes SHA-256, con expiración y revocación al cerrar sesión. Los identificadores son cadenas UUID. No versionar archivos `.env`, bases locales ni resultados de compilación.
+La aplicación incorpora los siguientes mecanismos:
+
+- Contraseñas protegidas mediante PasswordHasher de ASP.NET Core.
+- Tokens de sesión opacos almacenados como hashes SHA-256.
+- Expiración de sesiones.
+- Revocación de sesiones al cerrar sesión.
+- Validación de permisos en las operaciones del backend.
+- Validación de datos de entrada.
+- Identificadores mediante cadenas UUID.
+- Configuración externa de la cadena de conexión mediante user-secrets.
+- Restricción de orígenes mediante CORS.
+
+Los archivos `.env`, las bases de datos locales, las dependencias instaladas y los resultados de compilación no deben almacenarse en el repositorio.
+
+## Pruebas funcionales
+
+Durante el desarrollo y la integración del avance final se realizaron pruebas manuales de las siguientes funcionalidades:
+
+| Prueba | Resultado |
+|---|---|
+| Compilación del backend | Satisfactoria |
+| Generación del frontend de producción | Satisfactoria |
+| Inicio del servidor ASP.NET Core | Satisfactoria |
+| Aplicación de migraciones | Satisfactoria |
+| Conexión con SQLite | Satisfactoria |
+| Registro de usuarios | Satisfactoria |
+| Inicio de sesión | Satisfactoria |
+| Cierre de sesión | Satisfactoria |
+| Consulta del catálogo | Satisfactoria |
+| Creación de iniciativas | Satisfactoria |
+| Edición de iniciativas | Satisfactoria |
+| Gestión de competencias | Satisfactoria |
+| Envío de solicitudes | Satisfactoria |
+| Consulta de solicitudes | Satisfactoria |
+| Aceptación de solicitudes | Satisfactoria |
+| Incorporación de miembros al equipo | Satisfactoria |
+| Conversión de iniciativas en proyectos | Satisfactoria |
+| Consulta de proyectos | Satisfactoria |
+| Integración con GitHub | Satisfactoria |
+| Actualización del perfil | Satisfactoria |
+| Búsqueda de usuarios por competencias | Satisfactoria |
+| Configuración externa de la conexión | Satisfactoria |
+| Integración de los formularios actualizados | Satisfactoria |
+
+Estos resultados corresponden a pruebas manuales realizadas durante el desarrollo y la integración. No representan una certificación exhaustiva de todos los requisitos ni de todos los casos del contrato de la API.
+
+## Limitaciones y consideraciones
+
+- La implementación del avance final utiliza SQLite como motor relacional.
+- La auditoría de npm detectó cuatro vulnerabilidades en las dependencias del frontend: tres moderadas y una alta.
+- Las correcciones propuestas por npm requieren actualizaciones mayores de Vite y React Router, por lo que deben evaluarse y probarse antes de aplicarlas.
+- Se recomienda utilizar el sistema en localhost mientras se resuelven las vulnerabilidades identificadas.
+- Las pruebas funcionales principales fueron satisfactorias. La validación exhaustiva del contrato de la API permanece pendiente.
+- La implementación de SQL Server correspondiente a la Tarea 3 se conserva como evidencia histórica del trabajo realizado.
+- Los datos de prueba locales no se incluyen en el repositorio.
+- La validación definitiva de los requisitos queda sujeta a la rúbrica oficial de la entrega final.
 
 ## Documentación y pruebas
 
-- [Contrato original congelado](docs/api-contract.md).
+- [Contrato original de la API](docs/api-contract.md).
 - [Modelo de datos histórico](docs/modelo-datos.md).
 - [Modelo relacional del avance final](docs/modelo-relacional.md).
 - [Pruebas y revisión de compatibilidad](docs/pruebas-avance-final.md).
-- La colección Postman del avance 2 se conserva como referencia histórica; depende de datos seed de MongoDB y no constituye una prueba aprobada del avance final.
+- [Investigación sobre Entity Framework Core](docs/investigacion-efcore.md).
+- [Colección Postman del avance 2](pruebas/innovation-hub.postman_collection.json).
+- [Resultados históricos de Newman](pruebas/resultado-newman.txt).
+
+La colección Postman y los resultados de Newman correspondientes al avance 2 se conservan como referencia histórica. La colección depende de datos de siembra de MongoDB y no constituye una prueba aprobada de la implementación del avance final.
 
 ## Resumen de commits del Avance 1
 
@@ -102,42 +264,61 @@ Tabla verificada contra el historial real hasta la etiqueta `entrega-1` (25 comm
 | 24 | 2026-09-26 | `ff2f78d` | actualiza documentacion del avance 1 | Documentación | Actualiza el README del avance 1. |
 | 25 | 2026-09-27 | `64cc60f` | Corrige categorias, agrega persistencia real a publicar/editar y segundo parcial de Sass | Iniciativas y Sass | Corrige categorías, guarda y edita iniciativas en localStorage y agrega el parcial _componentes.scss. |
 
+## Anexo histórico — Servidor .NET de la Tarea 3
 
+La carpeta `servidor-net/` contiene la implementación desarrollada para la Tarea 3 utilizando SQL Server y Entity Framework Core 10.
 
-## Servidor .NET (servidor-net) — Tarea 3
+Esta implementación se conserva como evidencia del trabajo anterior, incluyendo el modelo relacional, las migraciones, los datos de siembra, las consultas SQL y las rutas de lectura.
 
-Primer paso del servidor de la entrega final: el modelo del Innovation Hub en SQL Server con Entity Framework Core 10. Aún no es la API completa: incluye el modelo, las migraciones, los datos de siembra y dos rutas de lectura (`GET /api/initiatives` y `GET /api/initiatives/{id}/members`).
+Para ejecutar la implementación actual de la entrega final se debe utilizar `servidor-dotnet/` junto con `cliente/`.
 
-### Requisitos
+### Requisitos de la implementación histórica
 
-- .NET SDK 10.0.404 (lo fija `servidor-net/global.json`)
-- SQL Server (LocalDB, Express o contenedor)
-- Herramienta de EF Core: `dotnet tool install --global dotnet-ef`
+- SDK .NET 10.0.404.
+- SQL Server (LocalDB, Express o contenedor).
+- Herramienta de Entity Framework Core.
 
-### Configurar el secreto de la cadena de conexión
+### Configuración de la cadena de conexión
 
-La cadena de conexión **no** está en el repositorio. Se guarda con user-secrets bajo la clave `ConnectionStrings:InnovationHub`:
+La cadena de conexión no se encuentra almacenada en el repositorio. Se configura mediante user-secrets bajo la clave `ConnectionStrings:InnovationHub`.
 
-```bash
+```cmd
 cd servidor-net
 dotnet user-secrets set "ConnectionStrings:InnovationHub" "<su cadena de conexion a SQL Server>"
 ```
 
-### Reconstruir la base con las migraciones
+### Migraciones
 
-```bash
-cd servidor-net
-dotnet ef database drop --force
+Desde la carpeta `servidor-net/`:
+
+```cmd
 dotnet ef database update
 ```
 
-Las migraciones (`Inicial`, `SolicitudesYProyectos`, `DatosDeSiembra`) crean las tablas y cargan los datos de prueba.
+Las migraciones `Inicial`, `SolicitudesYProyectos` y `DatosDeSiembra` crean las tablas y cargan los datos de prueba.
 
-### Ejecutar y probar
+Para reconstruir completamente una base de datos de prueba se puede utilizar `dotnet ef database drop --force` antes de aplicar las migraciones.
 
-```bash
-dotnet run --launch-profile http     # http://localhost:5257
+Advertencia: este comando elimina la base de datos configurada y sus registros. No debe utilizarse sobre una base de datos con información que se necesite conservar.
+
+### Ejecución de la implementación histórica
+
+```cmd
+dotnet run --launch-profile http
 ```
 
-Las peticiones de prueba están en `servidor-net/requests.http` y las consultas SQL comentadas en `servidor-net/sql/consultas.sql`.
-El modelo relacional está documentado en `docs/modelo-datos.md`.
+Dirección:
+
+http://localhost:5257
+
+Las peticiones de prueba se encuentran en `servidor-net/requests.http`.
+
+Las consultas SQL comentadas se encuentran en `servidor-net/sql/consultas.sql`.
+
+El modelo relacional histórico se encuentra documentado en `docs/modelo-datos.md`.
+
+## Repositorio
+
+https://github.com/AndreinaLeal/innovation-hub
+
+Proyecto académico desarrollado para el curso SOFT-12 — Programación Web Avanzada de la Universidad CENFOTEC.

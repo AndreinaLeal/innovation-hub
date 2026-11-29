@@ -29,3 +29,5 @@ obj/
 *.db-journal
 *.sqlite
 *.sqlite3
+# compilacion del frontend
+cliente/dist/
