@@ -1,3 +1,4 @@
+
 # dependencias
 node_modules/
 
@@ -12,10 +13,19 @@ Thumbs.db
 # mapas de Sass
 *.css.map
 
-# secretos: los vas a necesitar desde el Avance 2
+# secretos
 .env
 .env.local
 
+# .NET
 bin/
 obj/
 .vs/
+
+# bases de datos locales
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
+*.sqlite
+*.sqlite3
