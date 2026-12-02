@@ -31,3 +31,10 @@ public record RequestResponseDto(
     DateTime UpdatedAt,
     DateTime? ResolvedAt
 );
+public record PagedResponseDto<T>(
+    List<T> Data,
+    int Page,
+    int Size,
+    int Total,
+    int TotalPages
+);
