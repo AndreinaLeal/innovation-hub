@@ -22,6 +22,14 @@ Innovation Hub es una aplicación web para la comunidad universitaria que permit
 | Tarea 3 | ASP.NET Core 10, Entity Framework Core y SQL Server | `servidor-net/` |
 | Entrega final | React, ASP.NET Core 8, Entity Framework Core y SQLite | `cliente/`, `servidor-dotnet/` |
 
+
+## CRUD escogidos para la entrega final
+
+- **Categoría A (recursos principales):** Iniciativas.
+- **Categoría B (recursos de interacción):** Solicitudes de participación.
+
+El documento de respuestas está en [docs/respuestas.md](docs/respuestas.md).
+
 ## Arquitectura
 
 React (Vite) → HTTP/JSON → ASP.NET Core Web API → Entity Framework Core → SQLite.
